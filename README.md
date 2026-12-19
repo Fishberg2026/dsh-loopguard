@@ -97,3 +97,7 @@ DeepSeek Harness（DSH）的 agent 循环护栏插件，主要面向本地模型
 - 想重跑：需要 DSH、一个本地模型服务和大约 6 小时。
 
 步骤见 [bench/README.md](bench/README.md)。
+
+## 许可证
+
+[MIT](LICENSE)

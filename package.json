@@ -1,6 +1,7 @@
 {
   "name": "@local/dsh-agent-loop-guard",
   "version": "0.6.2",
+  "license": "MIT",
   "description": "Agent-loop guard for DeepSeek Harness: discards looping or stalled model responses mid-stream so the model re-thinks the step, recovers truncated turns, reminds on tool ping-pong, cycles, error streaks and recurring failures, ends a turn that keeps ignoring those reminders, drops over-long earlier reasoning, and writes a trace for tuning",
   "private": true,
   "type": "module",

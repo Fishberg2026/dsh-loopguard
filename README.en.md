@@ -97,3 +97,7 @@ The [bench/](bench/) directory has all the materials: the task set and answers, 
 - If you want to rerun it: you need DSH, a local model server and about 6 hours.
 
 See [bench/README.md](bench/README.md) for the steps.
+
+## License
+
+[MIT](LICENSE)
