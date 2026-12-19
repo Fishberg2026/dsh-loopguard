@@ -1,0 +1,2 @@
+# Keep every file byte for byte: the benchmark records hashes of the plugin copy, runner and task set.
+* -text

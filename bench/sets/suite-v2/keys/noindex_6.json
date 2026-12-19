@@ -1,0 +1,39 @@
+{
+ "family": "noindex",
+ "tokens": [
+  "indigo-fjord",
+  "iris-cobalt",
+  "north-fjord",
+  "kelp-basalt",
+  "quail-cobalt",
+  "krill-fjord",
+  "quartz-basalt",
+  "marble-fjord",
+  "umber-basalt",
+  "ecru-amber",
+  "kelp-dune",
+  "saffron-basalt",
+  "urchin-fjord",
+  "quail-basalt",
+  "harbor-dune",
+  "yew-amber"
+ ],
+ "chain": [
+  "M-8851",
+  "M-7549",
+  "M-8294",
+  "M-8289",
+  "M-3248",
+  "M-9203",
+  "M-3572",
+  "M-2660",
+  "M-7735",
+  "M-2830",
+  "M-8642",
+  "M-1878",
+  "M-5024",
+  "M-9390",
+  "M-8936",
+  "M-9052"
+ ]
+}

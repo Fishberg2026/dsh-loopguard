@@ -1,0 +1,39 @@
+{
+ "family": "noindex",
+ "tokens": [
+  "opal-fjord",
+  "opal-basalt",
+  "flint-dune",
+  "yarrow-cobalt",
+  "slate-basalt",
+  "mesa-cobalt",
+  "delta-amber",
+  "velvet-basalt",
+  "north-ember",
+  "amber-basalt",
+  "vale-cobalt",
+  "tundra-cobalt",
+  "yarrow-dune",
+  "jade-amber",
+  "basalt-cobalt",
+  "onyx-basalt"
+ ],
+ "chain": [
+  "M-5578",
+  "M-9577",
+  "M-3434",
+  "M-8956",
+  "M-4699",
+  "M-5690",
+  "M-3709",
+  "M-8925",
+  "M-5638",
+  "M-2120",
+  "M-8704",
+  "M-9695",
+  "M-5405",
+  "M-9516",
+  "M-9662",
+  "M-3559"
+ ]
+}

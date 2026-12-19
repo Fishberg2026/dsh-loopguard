@@ -1,0 +1,7 @@
+# Model overlay for longtask_bench.mjs: the official DeepSeek API (API-key route, key from --key-cred).
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+    reasoningEffort: high

@@ -1,0 +1,19 @@
+{
+  "name": "@local/dsh-agent-loop-guard",
+  "version": "0.6.0",
+  "description": "Agent-loop guard for DeepSeek Harness: discards looping or stalled model responses mid-stream so the model re-thinks the step, recovers truncated turns, reminds on tool ping-pong, cycles, error streaks and recurring failures, ends a turn that keeps ignoring those reminders, drops earlier reasoning, and writes a trace for tuning",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./lib/*": "./lib/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "lib", "cordis.patch.yml", "README.md"],
+  "scripts": {
+    "test": "node test/unit.mjs && node test/unit-trim.mjs && node test/unit-recycle.mjs && node test/unit-sentence.mjs && node test/unit-tight.mjs && node test/unit-hygiene.mjs && node test/unit-escalation.mjs && node test/unit-policy.mjs && node test/rotation.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

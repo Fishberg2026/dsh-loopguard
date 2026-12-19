@@ -1,0 +1,39 @@
+{
+ "family": "noindex",
+ "tokens": [
+  "wren-cobalt",
+  "wren-dune",
+  "delta-cobalt",
+  "nectar-amber",
+  "reed-amber",
+  "nectar-ember",
+  "willow-cobalt",
+  "anvil-fjord",
+  "yarrow-cobalt",
+  "basalt-dune",
+  "north-basalt",
+  "mesa-ember",
+  "plume-ember",
+  "flint-cobalt",
+  "basalt-ember",
+  "saffron-fjord"
+ ],
+ "chain": [
+  "M-2264",
+  "M-6176",
+  "M-1120",
+  "M-2708",
+  "M-1452",
+  "M-9681",
+  "M-3481",
+  "M-5058",
+  "M-6451",
+  "M-9110",
+  "M-4345",
+  "M-5172",
+  "M-4754",
+  "M-8491",
+  "M-6300",
+  "M-4954"
+ ]
+}

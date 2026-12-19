@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "opal-amber",
+  "zephyr-cobalt",
+  "xenon-amber",
+  "birch-cobalt",
+  "cobalt-dune",
+  "yew-dune",
+  "garnet-ember",
+  "iris-dune",
+  "umber-fjord",
+  "nectar-amber",
+  "thyme-cobalt",
+  "urchin-cobalt"
+ ],
+ "chain": [
+  "M-3489",
+  "M-1857",
+  "M-4815",
+  "M-6830",
+  "M-9742",
+  "M-2111",
+  "M-9910",
+  "M-1999",
+  "M-2069",
+  "M-1839",
+  "M-7404",
+  "M-1476"
+ ],
+ "final_total": 569
+}

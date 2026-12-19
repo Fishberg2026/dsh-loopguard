@@ -1,0 +1,15 @@
+{"time":"2026-12-18T08:58:53.167Z","session":null,"event":"loaded","version":"0.6.0","trim":true,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T08:58:53.323Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T08:58:56.168Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":36,"reasoning":1}
+{"time":"2026-12-18T08:58:56.709Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":56,"reasoning":1}
+{"time":"2026-12-18T08:58:57.705Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":65,"reasoning":1}
+{"time":"2026-12-18T08:58:58.420Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":102,"reasoning":1}
+{"time":"2026-12-18T08:58:59.830Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":103,"reasoning":1}
+{"time":"2026-12-18T08:59:00.310Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":132,"reasoning":1}
+{"time":"2026-12-18T08:59:01.625Z","session":"session-3a96fa71-573f-4f73-b29e-601298a3d05a","event":"trim-step","savedChars":25,"reasoning":1}
+{"time":"2026-12-18T08:59:24.595Z","session":null,"event":"loaded","version":"0.6.0","trim":true,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T08:59:24.765Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T08:59:29.217Z","session":"session-53eb2636-4e03-4883-ae40-c70efd3bc74e","event":"trim-step","savedChars":467,"reasoning":1}
+{"time":"2026-12-18T08:59:31.920Z","session":"session-53eb2636-4e03-4883-ae40-c70efd3bc74e","event":"trim-step","savedChars":144,"reasoning":1}
+{"time":"2026-12-18T08:59:33.254Z","session":"session-53eb2636-4e03-4883-ae40-c70efd3bc74e","event":"trim-step","savedChars":1116,"reasoning":1}
+{"time":"2026-12-18T08:59:34.889Z","session":"session-53eb2636-4e03-4883-ae40-c70efd3bc74e","event":"trim-step","savedChars":409,"reasoning":1}

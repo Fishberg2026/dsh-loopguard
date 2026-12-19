@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "thyme-basalt",
+  "wren-basalt",
+  "dune-dune",
+  "nectar-basalt",
+  "flint-dune",
+  "plume-ember",
+  "jade-fjord",
+  "anvil-fjord",
+  "russet-basalt",
+  "juniper-fjord",
+  "yew-amber",
+  "kelp-basalt"
+ ],
+ "chain": [
+  "M-2485",
+  "M-4494",
+  "M-9796",
+  "M-4312",
+  "M-3956",
+  "M-4825",
+  "M-7358",
+  "M-8967",
+  "M-2461",
+  "M-6134",
+  "M-4365",
+  "M-9274"
+ ],
+ "final_total": 650
+}

@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "xenon-fjord",
+  "cobalt-basalt",
+  "xenon-amber",
+  "flint-cobalt",
+  "heron-ember",
+  "zephyr-amber",
+  "juniper-dune",
+  "iris-fjord",
+  "cedar-fjord",
+  "cedar-amber",
+  "juniper-ember",
+  "ecru-cobalt"
+ ],
+ "chain": [
+  "M-1486",
+  "M-1131",
+  "M-4491",
+  "M-6188",
+  "M-6513",
+  "M-1404",
+  "M-1050",
+  "M-6806",
+  "M-4596",
+  "M-6199",
+  "M-7929",
+  "M-5121"
+ ],
+ "final_total": 811
+}

@@ -1,0 +1,8 @@
+node_modules/
+# old exploratory material, not part of the published study
+test/bench/
+# older live checks for one machine; only guard-cases.mjs is maintained
+test/live/*
+!test/live/guard-cases.mjs
+*.tmp
+*.bak*

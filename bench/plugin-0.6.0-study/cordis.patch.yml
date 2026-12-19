@@ -1,0 +1,102 @@
+# Mounts the agent-loop guard at the Host root so it sees every agent.
+# All values below are the defaults; change one here (or override this entry
+# by id in the profile's cordis.patch.yml) to tune it.
+- insert:
+    - id: agent-loop-guard
+      name: '@local/dsh-agent-loop-guard'
+      config:
+        enabled: true
+        # Discard a response whose reasoning keeps repeating itself; the step is re-sent
+        # unchanged so the model thinks it through afresh.
+        repetition: true
+        # Reasoning: tight loops only. Either window trips it: the last 1000 chars are 80%
+        # repeats of themselves (one line or two short sentences going round), or the last
+        # 2000 chars are 85% repeats (a few short sentences, about 50 words per round).
+        reasoningRepetitionTiers:
+          - { windowChars: 1000, ratio: 0.8 }
+          - { windowChars: 2000, ratio: 0.85 }
+        reasoningRepetitionGram: 16
+        # Answer text and tool arguments: 90% repeats within the last 6000 chars.
+        repetitionMinChars: 6000
+        repetitionWindowChars: 6000
+        outputRepetitionRatio: 0.9
+        # Sentence replay (reasoning): of the last 12 sentences of 6+ words, 6 were being
+        # written for at least the third time in this response.
+        sentenceRepetition: false
+        sentenceWindow: 12
+        sentenceHits: 6
+        sentenceOccurrences: 3
+        # Word churn (reasoning): 80% of the last 30 words are repeats, for 60 words in a row.
+        wordRepetition: true
+        wordWindow: 30
+        wordRatio: 0.8
+        wordSustainWords: 60
+        # Stock phrase rate (reasoning): a listed phrase occurs 15 times within 100 words.
+        phraseRepetition: true
+        phraseList: ['let me']
+        phraseWindowWords: 100
+        phraseCount: 15
+        # Fifth reasoning rule (off): the newest 2000 chars keep reusing the preceding
+        # 12000 for 5000 chars in a row. Also cuts circling that would have ended by itself.
+        recycleRepetition: false
+        recycleRatio: 0.2
+        recycleSustainChars: 5000
+        # Discard a response that went silent after it started generating.
+        silence: true
+        toolCallSilenceSeconds: 35
+        otherSilenceSeconds: 60
+        # Fresh attempts per step after a discard; then the turn ends with an error.
+        maxRethinks: 2
+        # A retry is the same request again. For the rules listed here, the second discard in one
+        # step adds a notice to the retry: decide once and act, or say what is blocking you.
+        # Needs maxRethinks of 2 or more. Empty list: every retry is unchanged.
+        rethinkNoticeRules: ['phrase']
+        # Steer one more step when a response was cut off (then keep the turn going past each
+        # tool result until the model answers) or wrote a read-only tool call as text.
+        recoverMaxTokens: true
+        recoverToolCallText: true
+        maxRecoveries: 3
+        # Advisory reminders between steps.
+        alternatingCycles: 3
+        errorStreak: 4
+        # One failure cause coming back: 4 failures with the same cause within the last 12 calls,
+        # successes in between included. Cause = the MCP server for MCP tools, otherwise the error
+        # text with numbers masked. 0 disables.
+        errorRecurrence: 4
+        errorRecurrenceWindow: 12
+        # 3 to 20 calls going round in the same order 3 times (cycleRounds 0 disables).
+        cyclePeriod: 20
+        cycleRounds: 3
+        # 12 steps in a row in which every call repeats an earlier call of this turn (0 disables).
+        revisitSteps: 12
+        # Reminders are advice. When one rule's reminders were counted 3 times (once per step; the
+        # alternating rule once per 3 rounds) and every step in between made only repeated calls
+        # that returned what they returned before, the third counted one is a last warning; 2 more
+        # such steps and the turn is ended with the error LOOP_GUARD_LOOP_IGNORED.
+        # A message from outside (the user, a finished job, a sub-agent, another guard) starts the
+        # count over. 0 disables: reminders stay advice for ever.
+        loopStopAfterReminders: 3
+        loopStopGraceSteps: 2
+        # Waiting is not looping: these tools, MCP tools, and any call that ran this many seconds
+        # or longer never count as "returned the same again" (0: no time limit).
+        loopStopExemptTools: ['job_output', 'wait_agent', 'ask_user_question']
+        loopStopSlowCallSeconds: 2
+        # Past this many steps the turn is ended with the error LOOP_GUARD_STEP_BUDGET (0 disables).
+        maxStepsPerTurn: 400
+        # Drop each response's reasoning as soon as the next step starts, inside the running turn
+        # too (cache-friendly; the model no longer sees its earlier thinking). Tool outputs are never
+        # touched; the session log and the UI are not affected. Set to false to turn it off.
+        trimReasoningEveryStep: true
+        # With trimReasoningEveryStep: keep the reasoning of the most recent N responses that have any.
+        keepRecentReasoning: 0
+        # Fixed text added once at the start of every turn ('' for none).
+        reasoningNote: ''
+        # Drop the reasoning of any response that thought for more than this many characters
+        # (0 disables; works with or without trimReasoningEveryStep). A response that is only
+        # reasoning is left as it is. The model is told when it was the step just before.
+        dropReasoningOverChars: 0
+        # Raw prompt and failure excerpts are opt-in for the trace only. traceFile: null disables it.
+        traceErrorChars: 0
+        tracePromptChars: 0
+        # Log and trace are each renamed to <name>.1 when they would pass this size.
+        logMaxBytes: 20971520

@@ -1,0 +1,32 @@
+{
+  "note": "A desktop-automation task that was cut off at 240 s while an elevation prompt (consent.exe) held the secure desktop. The order of calls, which ones failed and which repeated an earlier call's arguments come from that task's progress record. Tool names, arguments and error texts were not recorded and are placeholders: T1/T2 stand for two different Windows-MCP tools. Call 14 was a shell command that exited non-zero; DSH reports that as a normal result, so it is ok here. The guard logged no reminder for this task.",
+  "calls": [
+    { "n": 1,  "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied" },
+    { "n": 2,  "tool": "mcp__windows__Click", "args": { "x": 640, "y": 410 }, "ok": false, "error": "Click at (640, 410) failed: access is denied" },
+    { "n": 3,  "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 1 },
+    { "n": 4,  "tool": "mcp__windows__Click", "args": { "x": 640, "y": 410 }, "ok": false, "error": "Click at (640, 410) failed: access is denied", "repeats": 2 },
+    { "n": 5,  "tool": "pwsh", "args": { "command": "c5" }, "ok": true },
+    { "n": 6,  "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 3 },
+    { "n": 7,  "tool": "mcp__windows__Click", "args": { "x": 640, "y": 410 }, "ok": false, "error": "Click at (640, 410) failed: access is denied", "repeats": 4 },
+    { "n": 8,  "tool": "pwsh", "args": { "command": "c8" }, "ok": true },
+    { "n": 9,  "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 6 },
+    { "n": 10, "tool": "pwsh", "args": { "command": "c10" }, "ok": true },
+    { "n": 11, "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 9 },
+    { "n": 12, "tool": "pwsh", "args": { "command": "c12" }, "ok": true },
+    { "n": 13, "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 11 },
+    { "n": 14, "tool": "pwsh", "args": { "command": "c14" }, "ok": true },
+    { "n": 15, "tool": "pwsh", "args": { "command": "c15" }, "ok": true },
+    { "n": 16, "tool": "pwsh", "args": { "command": "c16" }, "ok": true },
+    { "n": 17, "tool": "pwsh", "args": { "command": "c17" }, "ok": true },
+    { "n": 18, "tool": "pwsh", "args": { "command": "c18" }, "ok": true },
+    { "n": 19, "tool": "pwsh", "args": { "command": "c19" }, "ok": true },
+    { "n": 20, "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 13 },
+    { "n": 21, "tool": "pwsh", "args": { "command": "c21" }, "ok": true },
+    { "n": 22, "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 20 },
+    { "n": 23, "tool": "pwsh", "args": { "command": "c23" }, "ok": true },
+    { "n": 24, "tool": "pwsh", "args": { "command": "c24" }, "ok": true },
+    { "n": 25, "tool": "mcp__windows__Snapshot", "args": { "a": 1 }, "ok": false, "error": "Failed to capture the desktop: access is denied", "repeats": 22 },
+    { "n": 26, "tool": "pwsh", "args": { "command": "c26" }, "ok": true },
+    { "n": 27, "tool": "read", "args": { "path": "p27" }, "ok": true }
+  ]
+}

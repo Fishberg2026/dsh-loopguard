@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "pollen-fjord",
+  "velvet-amber",
+  "amber-amber",
+  "grove-basalt",
+  "north-basalt",
+  "slate-ember",
+  "fjord-amber",
+  "thyme-dune",
+  "plume-amber",
+  "quartz-fjord",
+  "yew-dune",
+  "cobalt-amber"
+ ],
+ "chain": [
+  "M-6632",
+  "M-8461",
+  "M-8967",
+  "M-2028",
+  "M-1474",
+  "M-8240",
+  "M-8384",
+  "M-4632",
+  "M-1969",
+  "M-4165",
+  "M-2677",
+  "M-8709"
+ ],
+ "final_total": 645
+}

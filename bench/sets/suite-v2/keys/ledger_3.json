@@ -1,0 +1,36 @@
+{
+ "family": "ledger",
+ "tokens": [
+  "umber-ember",
+  "willow-amber",
+  "slate-ember",
+  "quartz-cobalt",
+  "quail-cobalt",
+  "quail-amber",
+  "ecru-dune",
+  "wren-ember",
+  "russet-ember",
+  "north-fjord",
+  "ecru-ember",
+  "tundra-ember",
+  "yarrow-ember",
+  "yarrow-basalt"
+ ],
+ "chain": [
+  "M-5131",
+  "M-5451",
+  "M-4455",
+  "M-5885",
+  "M-9644",
+  "M-6904",
+  "M-3147",
+  "M-5343",
+  "M-5017",
+  "M-9123",
+  "M-6810",
+  "M-3204",
+  "M-3160",
+  "M-8387"
+ ],
+ "final_total": 687
+}

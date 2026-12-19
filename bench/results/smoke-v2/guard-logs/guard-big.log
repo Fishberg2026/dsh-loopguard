@@ -1,0 +1,8 @@
+{"time":"2026-12-18T06:33:42.465Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T06:33:42.627Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T06:35:03.505Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T06:35:03.684Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T06:36:11.639Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T06:36:11.833Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T06:37:00.928Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T06:37:01.102Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}

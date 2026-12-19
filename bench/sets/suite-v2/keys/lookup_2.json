@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "flint-basalt",
+  "kelp-amber",
+  "willow-basalt",
+  "garnet-fjord",
+  "anvil-basalt",
+  "cobalt-amber",
+  "pollen-cobalt",
+  "opal-fjord",
+  "jade-cobalt",
+  "krill-ember",
+  "fjord-dune",
+  "lotus-dune"
+ ],
+ "chain": [
+  "M-8752",
+  "M-8414",
+  "M-1286",
+  "M-4899",
+  "M-3204",
+  "M-1658",
+  "M-1035",
+  "M-1208",
+  "M-7649",
+  "M-7571",
+  "M-6625",
+  "M-7031"
+ ],
+ "final_total": 661
+}

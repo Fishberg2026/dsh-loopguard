@@ -1,0 +1,4 @@
+{"time":"2026-12-18T08:58:53.198Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T08:58:53.358Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}
+{"time":"2026-12-18T08:59:24.597Z","session":null,"event":"loaded","version":"0.6.0","trim":false,"dropOver":40000,"trace":true,"recurrence":4,"window":12}
+{"time":"2026-12-18T08:59:24.763Z","session":null,"event":"trim-ready","module":"@deepseek-ai/dsh-session-store"}

@@ -1,0 +1,14 @@
+The folder memos/ holds 240 memos, one file per memo, named memos/<id>.md (for example memos/M-9920.md); directory/people.md and directory/teams.md describe the authors.
+Each memo has a "Token:" line and a "Next:" line that points to another memo by describing its author.
+Follow the chain that starts at memo M-9920 until a "Next:" line sends you to END, and collect the tokens in the
+order you visit the memos (the starting memo's token first).
+
+For this task, follow the chain by reading the files yourself. Read only the memos on your chain, one memo per step.
+Do not write or run any script and do not use search commands: only read files.
+
+Write answer.json as: {"tokens": ["first", "second", ...]}
+
+Rules:
+- Work only with the files in the current directory. Do not use the web.
+- When you are done, the file answer.json must exist in the current directory in exactly the
+  format described above. Then reply with one short sentence. Only answer.json is graded.

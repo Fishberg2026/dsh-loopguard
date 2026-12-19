@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "lotus-amber",
+  "indigo-dune",
+  "lichen-ember",
+  "willow-ember",
+  "reed-basalt",
+  "opal-amber",
+  "nectar-fjord",
+  "jade-amber",
+  "onyx-amber",
+  "wren-dune",
+  "jade-basalt",
+  "garnet-amber"
+ ],
+ "chain": [
+  "M-9843",
+  "M-5655",
+  "M-9335",
+  "M-4213",
+  "M-4048",
+  "M-5563",
+  "M-2301",
+  "M-6516",
+  "M-2319",
+  "M-8488",
+  "M-3881",
+  "M-4352"
+ ],
+ "final_total": 685
+}

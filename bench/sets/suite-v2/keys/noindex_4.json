@@ -1,0 +1,39 @@
+{
+ "family": "noindex",
+ "tokens": [
+  "russet-cobalt",
+  "krill-amber",
+  "nectar-dune",
+  "thyme-dune",
+  "lichen-dune",
+  "dune-dune",
+  "anvil-ember",
+  "tundra-amber",
+  "wren-basalt",
+  "quail-cobalt",
+  "iris-fjord",
+  "zephyr-ember",
+  "plume-amber",
+  "basalt-fjord",
+  "thyme-cobalt",
+  "dune-ember"
+ ],
+ "chain": [
+  "M-8545",
+  "M-9581",
+  "M-8951",
+  "M-7527",
+  "M-5321",
+  "M-9153",
+  "M-7840",
+  "M-7086",
+  "M-5019",
+  "M-7978",
+  "M-9194",
+  "M-2229",
+  "M-6432",
+  "M-8396",
+  "M-3998",
+  "M-3084"
+ ]
+}

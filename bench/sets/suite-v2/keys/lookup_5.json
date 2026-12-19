@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "wren-ember",
+  "amber-cobalt",
+  "indigo-cobalt",
+  "birch-ember",
+  "vale-fjord",
+  "fjord-cobalt",
+  "harbor-ember",
+  "jade-basalt",
+  "nectar-dune",
+  "umber-dune",
+  "north-ember",
+  "opal-fjord"
+ ],
+ "chain": [
+  "M-7422",
+  "M-7401",
+  "M-4990",
+  "M-3493",
+  "M-7204",
+  "M-5622",
+  "M-1225",
+  "M-2939",
+  "M-6811",
+  "M-5298",
+  "M-7952",
+  "M-8345"
+ ],
+ "final_total": 740
+}

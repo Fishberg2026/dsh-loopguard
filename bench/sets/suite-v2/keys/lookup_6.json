@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "yarrow-basalt",
+  "vale-cobalt",
+  "anvil-fjord",
+  "slate-dune",
+  "delta-dune",
+  "kelp-amber",
+  "mesa-cobalt",
+  "heron-basalt",
+  "willow-basalt",
+  "jade-cobalt",
+  "grove-cobalt",
+  "kelp-dune"
+ ],
+ "chain": [
+  "M-5174",
+  "M-5807",
+  "M-9953",
+  "M-8855",
+  "M-9524",
+  "M-6393",
+  "M-7826",
+  "M-8379",
+  "M-8610",
+  "M-7841",
+  "M-8555",
+  "M-8648"
+ ],
+ "final_total": 728
+}

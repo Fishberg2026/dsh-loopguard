@@ -1,0 +1,39 @@
+{
+ "family": "noindex",
+ "tokens": [
+  "basalt-ember",
+  "cedar-ember",
+  "dune-amber",
+  "kelp-dune",
+  "iris-cobalt",
+  "heron-cobalt",
+  "willow-cobalt",
+  "quail-basalt",
+  "onyx-basalt",
+  "kelp-fjord",
+  "mesa-cobalt",
+  "fjord-ember",
+  "russet-basalt",
+  "mesa-basalt",
+  "opal-basalt",
+  "iris-dune"
+ ],
+ "chain": [
+  "M-9397",
+  "M-3472",
+  "M-1251",
+  "M-9984",
+  "M-4897",
+  "M-4321",
+  "M-6903",
+  "M-7329",
+  "M-3862",
+  "M-7544",
+  "M-7545",
+  "M-4056",
+  "M-5327",
+  "M-3164",
+  "M-3633",
+  "M-9461"
+ ]
+}

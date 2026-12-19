@@ -1,0 +1,36 @@
+{
+ "family": "ledger",
+ "tokens": [
+  "reed-dune",
+  "yew-fjord",
+  "lotus-dune",
+  "nectar-dune",
+  "umber-basalt",
+  "mesa-cobalt",
+  "yew-cobalt",
+  "kelp-cobalt",
+  "iris-cobalt",
+  "iris-fjord",
+  "velvet-fjord",
+  "umber-dune",
+  "marble-fjord",
+  "garnet-fjord"
+ ],
+ "chain": [
+  "M-3476",
+  "M-2998",
+  "M-3817",
+  "M-5415",
+  "M-1545",
+  "M-1759",
+  "M-2793",
+  "M-8055",
+  "M-8456",
+  "M-9485",
+  "M-5930",
+  "M-5003",
+  "M-5589",
+  "M-6823"
+ ],
+ "final_total": 710
+}

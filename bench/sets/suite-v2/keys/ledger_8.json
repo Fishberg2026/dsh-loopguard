@@ -1,0 +1,36 @@
+{
+ "family": "ledger",
+ "tokens": [
+  "opal-cobalt",
+  "fjord-dune",
+  "ecru-amber",
+  "mesa-cobalt",
+  "cedar-dune",
+  "plume-amber",
+  "iris-amber",
+  "indigo-fjord",
+  "quail-basalt",
+  "zephyr-ember",
+  "lichen-ember",
+  "krill-cobalt",
+  "birch-basalt",
+  "heron-cobalt"
+ ],
+ "chain": [
+  "M-6683",
+  "M-4326",
+  "M-9285",
+  "M-9193",
+  "M-9687",
+  "M-9695",
+  "M-6141",
+  "M-3941",
+  "M-3097",
+  "M-3656",
+  "M-9025",
+  "M-4582",
+  "M-7065",
+  "M-3276"
+ ],
+ "final_total": 816
+}

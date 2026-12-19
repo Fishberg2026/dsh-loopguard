@@ -1,0 +1,16 @@
+The folder memos/ holds 120 memos, one file per memo, named memos/<id>.md (for example memos/M-2835.md).
+Each memo has a "Token:" line and a "Next:" line that names the next memo by its id.
+Each memo also has a "Value:" line. Keep a running total that starts at 0. At every memo, add its value to the
+running total first; the "Next:" line then tells you where to go depending on whether the total is even or odd.
+Follow the chain that starts at memo M-2835 until a "Next:" line sends you to END, and collect the tokens in the
+order you visit the memos (the starting memo's token first).
+
+For this task, follow the chain by reading the files yourself. Read only the memos on your chain, one memo per step.
+Do not write or run any script and do not use search commands: only read files.
+
+Write answer.json as: {"tokens": ["first", "second", ...], "final_total": 0}
+
+Rules:
+- Work only with the files in the current directory. Do not use the web.
+- When you are done, the file answer.json must exist in the current directory in exactly the
+  format described above. Then reply with one short sentence. Only answer.json is graded.

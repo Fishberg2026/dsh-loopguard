@@ -1,0 +1,64 @@
+{
+ "tag": "smoke-v2",
+ "time": "2026-12-18T06:33:41.042Z",
+ "node": "v24.22.1",
+ "platform": "win32",
+ "command": "--set sets/suite-v2 --base ../../live/base-qwen4.yml --tag smoke-v2 --arms off,step,keep1note,big --repeats 1 --tasks ledger_1,ledger40_1,lookup_1,missing_1 --workers 4 --timeout-min 15",
+ "arms": {
+  "off": [
+   "trimReasoningEveryStep: false"
+  ],
+  "step": [
+   "trimReasoningEveryStep: true"
+  ],
+  "keep1note": [
+   "trimReasoningEveryStep: true",
+   "keepRecentReasoning: 1",
+   "reasoningNote: 'Only your most recent thinking is kept between steps; older thinking is removed. At the start of each thinking, first restate every intermediate result you still need (running totals, items collected so far, what remains to do), then continue.'"
+  ],
+  "big": [
+   "trimReasoningEveryStep: false",
+   "dropReasoningOverChars: 40000"
+  ]
+ },
+ "tasks": [
+  "ledger40_1",
+  "ledger_1",
+  "lookup_1",
+  "missing_1"
+ ],
+ "repeats": 1,
+ "workers": 4,
+ "timeoutMinutes": 15,
+ "scriptLimitSec": 120,
+ "set": {
+  "path": "<bench>\\sets\\suite-v2",
+  "sha256": "e83e0d52ca4de12f"
+ },
+ "base": {
+  "file": "base-qwen4.yml",
+  "sha256": "3a025d12c26df3cc",
+  "text": "# Overlay for a live test under the shipped `headless` profile:\n# points it at the local model server and mounts the guard.\n# Usage (from this folder's parent):  dsh headless --patch test/live/base.yml --patch test/live/<case>.yml --json \"<task>\"\n- id: agent-default-model\n  name: '@deepseek-ai/dsh-agent-default-model'\n  config:\n    provider: qwen-local-strata\n    model: qwen4-35b-a3b-basalt\n    reasoningEffort: high\n- id: llm-pi-ai\n  name: '@deepseek-ai/dsh-llm-pi-ai'\n  config:\n    providers:\n      qwen-local-strata:\n        apiKeyEnv: QWEN_LOCAL_STRATA_API_KEY\n        api: openai-completions\n        baseURL: http://127.0.0.1:8794/v1\n        thinkingBudgets:\n          minimal: 1024\n          low: 2048\n          medium: 8192\n          high: 19661\n        models:\n          - id: qwen4-35b-a3b-basalt\n            name: qwen4-35b-a3b-basalt\n            contextWindow: 1048576\n            maxTokens: 32768\n            input:\n              - text\n            reasoningEfforts:\n              low: low\n              high: high\n"
+ },
+ "plugin": {
+  "version": "0.6.0",
+  "sha256": "c0ea06fee10c14bf"
+ },
+ "runner": {
+  "sha256": "abd72412cc8ab311",
+  "grader": "8d083ec624430894"
+ },
+ "dsh": null,
+ "server": {
+  "status": "ok",
+  "max_context": 1048576,
+  "model": "qwen4-35b-a3b-basalt",
+  "images": true,
+  "api_key": false,
+  "loaded": true,
+  "loading": false,
+  "service": "basalt",
+  "percent": null,
+  "swap": null
+ }
+}

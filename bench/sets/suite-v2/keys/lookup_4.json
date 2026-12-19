@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "jade-basalt",
+  "wren-fjord",
+  "basalt-basalt",
+  "xenon-fjord",
+  "birch-amber",
+  "vale-fjord",
+  "north-amber",
+  "ember-ember",
+  "quartz-dune",
+  "ecru-cobalt",
+  "kelp-fjord",
+  "zephyr-basalt"
+ ],
+ "chain": [
+  "M-6099",
+  "M-2787",
+  "M-3921",
+  "M-4785",
+  "M-4090",
+  "M-1044",
+  "M-9764",
+  "M-9003",
+  "M-3161",
+  "M-8426",
+  "M-4262",
+  "M-3817"
+ ],
+ "final_total": 616
+}

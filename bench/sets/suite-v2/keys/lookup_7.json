@@ -1,0 +1,32 @@
+{
+ "family": "lookup",
+ "tokens": [
+  "lotus-ember",
+  "pollen-ember",
+  "yarrow-amber",
+  "kelp-ember",
+  "juniper-amber",
+  "iris-fjord",
+  "umber-cobalt",
+  "marble-amber",
+  "heron-amber",
+  "ember-amber",
+  "thyme-ember",
+  "tundra-cobalt"
+ ],
+ "chain": [
+  "M-6551",
+  "M-5520",
+  "M-2355",
+  "M-5186",
+  "M-5659",
+  "M-4689",
+  "M-3147",
+  "M-3393",
+  "M-8420",
+  "M-2990",
+  "M-8734",
+  "M-6067"
+ ],
+ "final_total": 707
+}
