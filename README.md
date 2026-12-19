@@ -1,103 +1,109 @@
 # dsh-loopguard
 
-[English](README.en.md) · 参考文档：[docs/REFERENCE.md](docs/REFERENCE.md) · 跑分研究：[bench/STUDY.md](bench/STUDY.md)
+[中文](README.zh.md) · Reference (Chinese): [docs/REFERENCE.md](docs/REFERENCE.md) · Benchmark study: [bench/STUDY.en.md](bench/STUDY.en.md)
 
-DeepSeek Harness（DSH）的 agent 循环护栏插件，主要面向本地模型。它处理模型在长任务里常见的几种卡死方式：一次响应里原地空转、输出被截断、几个工具调用来回打转、一段思考写到上限还停不下来。
+A guard for the agent loop of DeepSeek Harness (DSH), built for local models. On long tasks a local model can get stuck in a few typical ways: it repeats itself inside one response, its output is cut off, it goes round the same tool calls, or one block of thinking runs to the limit and will not stop. dsh-loopguard catches each of these and gets the turn moving again, without taking decisions away from the model.
 
-当前版本 0.6.2。包名 `@local/dsh-agent-loop-guard`。
+Version 0.6.2. Package name `@local/dsh-agent-loop-guard`. MIT license.
 
-## 它做什么
+## What it does
 
-| 问题 | 护栏的处理 |
-|---|---|
-| 一次响应里重复同一行、同几句话，或长时间没有输出 | 丢弃这次响应，让模型重新想这一步（同一步最多 2 次） |
-| 响应撞到输出上限被截断 | 追加一步让模型接着做 |
-| 同一工具反复失败，几个调用来回交替或绕圈，一直重做本回合做过的调用 | 给模型一条提醒，不拦截 |
-| 提醒被无视，每一步仍然只有重复调用 | 发最后警告；再无视就结束回合并写明原因 |
-| 某一步的思考超过 4 万字符 | 下一步开始前把这段思考从上下文里去掉，并告诉模型：不要从头重想，简短决定后行动 |
-| 单回合超过 400 步 | 结束回合并写明原因 |
+| | Problem | What the guard does |
+|---|---|---|
+| **1. Stream watchdog** | A response repeats one line or a few sentences, keeps starting over without acting ("let me… let me…"), or goes silent (35 s inside a tool call, 60 s otherwise) | Stops the response while it is still streaming, discards it, and lets the model think the step again. At most 2 retries per step. A discarded response never enters the conversation. |
+| **2. Turn recovery** | A response hits the output limit and is cut off, or a tool call comes out as plain text | Adds a step so the model carries on from where it stopped, instead of the turn ending half done. |
+| **3. Loop reminders** | The same tool fails again and again, two calls alternate, a group of calls repeats in a cycle, or every step only repeats calls already made in this turn | Tells the model once what it is doing. Reminders never block a call. |
+| **4. Escalation** | The reminders are ignored: every step still only repeats calls and the results do not change | A last warning, then the turn is ended with a clear reason. Waiting is not looping: polling a background job or a slow call does not count. A turn is also ended past 400 steps. |
+| **5. Over-long thinking** | One block of thinking is longer than 40,000 characters | Removes that block from the context before the next step and tells the model to decide briefly and act. All other thinking stays. |
+| **6. Trace** | You want to know afterwards what happened | Writes one line per turn, step, tool call and guard action to a trace file. No prompt text or argument values unless you opt in. |
 
-其余思考全部保留，工具输出从不改动，会话记录和界面显示不受影响。每个回合、每一步另写一份运行轨迹，方便事后检查。各条规则的触发条件、配置项和已知限制见[参考文档](docs/REFERENCE.md)。
+How it behaves in general:
 
-## 我们测了什么
+- **The model stays in charge.** The guard discards, reminds and, as a last resort, ends a turn with a stated reason. It never rewrites a tool call or answers for the model.
+- **A retry is the same request again.** After a discarded response the request is re-sent unchanged, so the model simply samples again. Only when the same step is caught twice for hesitating does the retry carry a short notice.
+- **Nothing is lost.** Tool outputs are never changed. The session log and the UI keep everything; removing the plugin restores the full history.
+- **Everything is a setting.** Each rule has thresholds and an off switch in [cordis.patch.yml](cordis.patch.yml).
 
-一个具体问题：**模型之前各步的思考，要不要留在上下文里？** 留着占上下文，还可能让模型接着上一步的犹豫继续犹豫；丢掉又可能丢了只写在思考里的中间结果。
+Trigger conditions, settings and known limits are in the [reference](docs/REFERENCE.md) (Chinese).
 
-做法：
+## Over-long thinking: why it is designed this way
 
-- 750 次运行，全部经过真实的 DSH agent 循环。模型是本地的 Qwen4-35B-A3B（社区的 Uncensored 版本，NVFP4 量化），单机 RTX 5090。
-- 5 类合成任务，每类 10 个实例，每个实例每种做法跑 3 次，每格 30 次运行。每个任务有唯一的标准答案，判分只看最终答案是否完全正确（`missing` 一类判得宽一些，见研究文档第 7 节）。
-- 比较 5 种做法：全部保留、每步全丢、只留最近一段并告诉模型、只丢超长（超过 4 万字符）、插件整个关掉。其中"插件关掉"没有在 `noindex` 上跑；另有 30 次运行属于一个只在 `ledger40` 上跑的对照组。
-- 判定标准在看到正式跑分的任何结果之前定下：按运行的检验和按实例的检验都要过，并做多重比较校正。没过的一律只报数字，不下结论。修订记录见研究文档开头。
+A model's earlier thinking is useful: it holds intermediate results that appear nowhere else. But one runaway block (tens of thousands of characters going back and forth over one decision) fills the context and is of no use afterwards. So the guard keeps all thinking **except** blocks over 40,000 characters. We arrived at this by measuring the alternatives (see the benchmark below). What this design gives:
 
-5 类任务里，前 4 类是"普通任务"：按线索一份一份读文件、带着数值往下走（`ledger`、`ledger40`、`lookup`），或者发现缺文件后如实报告（`missing`）。第 5 类 `noindex` 是故意设计的：任务规则没法照字面执行，模型必须自己拿主意，这最容易让思考失控。
+- **The model keeps its working state.** Earlier versions dropped all earlier thinking at every step. On tasks that carry a value from step to step that took 3.0 to 6.1 times as long, because the model lost what it had worked out and wandered off its trail. Keeping ordinary thinking avoids this: with the current design the time on those tasks was 0.9 to 1.0 times that of keeping everything.
+- **It acts only when thinking has run away.** In 120 runs of ordinary tasks it removed nothing. On the task family built to provoke runaway thinking it removed 38 blocks, in 21 of 30 runs.
+- **It frees context exactly where context is under pressure.** On that family the peak context was about 96,700 tokens (median) against about 134,300 with everything kept: a ratio of 0.72 (95% interval 0.59 to 0.97).
+- **The prompt cache survives.** The removal lands right after the server's newest checkpoint, so earlier parts of the prompt are not recomputed. In the benchmark the cache hit rate was the same as with everything kept (ratio 0.99 to 1.00 on every task family).
+- **The model is told.** It gets one short notice: the thinking is gone, do not start it over, decide briefly and act; if a requirement cannot be met as written, take the closest workable approach and say so.
+- **It is cheap to reason about.** One threshold, no summarising, no second model call.
 
-![答对次数](docs/img/exact.zh.svg)
+What we can and cannot claim about the result: on the runaway-thinking family the numbers were better with this design than with everything kept (27 of 30 right against 19 of 30; 1 timeout against 9; 0.80 steps at the thinking limit per run against 1.87). That difference did **not** meet the standard we set before the run (adjusted p = 0.061), so we report it as an indication, not as proof. We also found that once a step has run to the limit, removing it does not make the next step less likely to do the same; the design helps mainly by making the first such step rarer and by clearing the context afterwards.
 
-![耗时倍数](docs/img/time.zh.svg)
+## The benchmark behind it
 
-## 结论
+The question: should the model's earlier thinking stay in the context?
 
-### 可信结论
+- 750 runs through the real DSH agent loop. Model: a local Qwen4-35B-A3B (a community "Uncensored" build, NVFP4 quantization) on one RTX 5090.
+- 5 families of synthetic tasks, 10 instances each, 3 runs per instance and approach, 30 runs per cell. Every task has one correct answer; a run counts only if the final answer is exactly right (the `missing` family is graded a little more leniently; see section 7 of the study).
+- 5 approaches: keep all, drop all every step, keep newest + note, drop over-long only (the current design), and plugin off. "Plugin off" was not run on `noindex`; another 30 runs belong to a control arm on `ledger40` only.
+- The standard for calling a difference real was set before any result of the main run was seen: a per-run test and a per-instance test must both pass, with a correction for multiple comparisons.
 
-**按预定标准成立的只有一条：**
+Four families are ordinary tasks: follow a trail of files and carry values along (`ledger`, `ledger40`, `lookup`), or notice a missing file and say so (`missing`). The fifth, `noindex`, has a rule that cannot be followed to the letter, so the model has to decide for itself; this is where thinking runs away.
 
-1. **在 `noindex` 上，每步全丢比全部保留答对得多**：28/30 对 19/30，差 30 个百分点（95% 区间 +9 到 +48）。全部保留组 30 次里有 9 次超时，20 次出现过把思考写满上限的步。
+![Right answers per task family and approach](docs/img/exact.en.svg)
 
-**直接测量到的代价（描述性数字，带 95% 区间，不属于预定检验）：**
+![Wall time relative to keep all](docs/img/time.en.svg)
 
-2. **在三类带值任务上，每步全丢很贵**：耗时是全部保留的 3.0 到 6.1 倍，输出 token 是 5 到 9 倍。答对次数没有更多（三类合计 78/90 对 85/90，每一类都没有测出差别）。记录里能看到多出来的步是什么：七到八成的步变成不带思考的空步，模型读了大量不在线索上的文件（走错的分支），在最长的一类任务上还重读已经读过的文件。
-3. **只留最近一段并告诉模型，在带值任务上也贵**：耗时 1.9 到 3.2 倍，缓存命中在两类任务上掉到一半左右。
-4. **只丢超长在普通任务上没有测出代价**：这一组的 120 次普通任务运行里，没有一段思考被去掉，耗时比值的区间都包含 1。
-5. **插件开着和整个关掉，在四类普通任务上没有测出差别**，答对次数和耗时都是。这四类任务上护栏的各项措施几乎没有触发，所以这一条只说明护栏不添乱，不说明它有用。
+**Established (met the pre-set standard):**
 
-### 定性结论（数字有倾向，但没有达到预定标准，不能当作已证明）
+1. On `noindex`, dropping all thinking every step got more right answers than keeping all: 28/30 against 19/30, +30 points (95% interval +9 to +48). With everything kept, 9 of 30 runs timed out and 20 had a step whose thinking ran to the limit.
 
-1. **只丢超长在 `noindex` 上的数字更好**：27/30 对 19/30，超时 1 次对 9 次。校正后 p = 0.061，没过标准。
-2. **只留最近一段在 `noindex` 上的数字也略好**：23/30 对 19/30，耗时更短，同样没过标准。
-3. **去掉一段超长思考，并不能让下一步更不容易再写满上限**：连着两步以上写满之后，下一步又写满的比例，留着是 10/19，去掉是 5/9。只丢超长组写满的步更少，主要是第一次出现得少。
-4. **在 `noindex` 上每步全丢比只丢超长快**：耗时中位数 170 秒对 341 秒。两者没有直接做过检验。
+**Measured costs (descriptive, with 95% intervals; not part of the pre-set test):**
 
-### 没有测到的
+2. On the three value-carrying families, dropping all thinking every step took 3.0 to 6.1 times the wall time of keeping all, and 5 to 9 times the output tokens, with no more right answers (78/90 against 85/90; no difference detected in any family). Seven to eight in ten steps became steps with no thinking at all, and the model read many files that were not on its trail.
+3. Keeping only the newest thinking, with a note to the model, was also expensive there: 1.9 to 3.2 times the wall time of keeping all, and cache hits fell to about half on two families.
+4. Dropping over-long thinking only showed no cost on ordinary tasks: the intervals of its time ratios all include 1.
+5. Plugin on against plugin off: no difference detected on the four ordinary families, in right answers or in time. The guard's measures hardly fired there, so this shows the guard does not get in the way, not that it helps.
 
-- "提醒被无视后结束回合"和"第二次重试时附通知"在 750 次运行里一次都没有触发，它们只有机制验证，没有效果数据。
-- 所有数字只来自一个模型、一台机器、五类合成任务。换模型、换任务不一定成立。
+**Indications (did not meet the standard; not proven):**
 
-### 这些结论怎么变成了现在的设计
+- Dropping over-long thinking only had better numbers on `noindex` (27/30 against 19/30, adjusted p = 0.061).
+- On `noindex`, dropping everything every step was faster than dropping over-long only (median 170 s against 341 s; not tested against each other).
 
-0.6.0 及之前默认每步全丢。跑分之后，0.6.1 改为默认全部保留、只丢超长；0.6.2 把每步全丢和"留最近一段"两个做法从代码里删掉了。
+**Not measured:**
 
-这是一个取舍，有明确的代价：删掉的每步全丢，正是研究里唯一被证明有提升的做法（在 `noindex` 这类任务上），0.6.2 起不能再打开它。换来的是：普通任务占多数，每步全丢在那里要多花几倍时间；只丢超长在那里没有测出代价，在容易失控的任务上数字更好但未被证明。经常做规则模糊类任务的，可以用 [bench/plugin-0.6.0-study/](bench/plugin-0.6.0-study/) 里的 0.6.0 副本，它默认每步全丢。
+- Ending a turn after ignored reminders, and the notice on a second retry, never fired in the 750 runs. They are covered by mechanism checks only.
+- One model, one machine, five synthetic task families. Other models and tasks may behave differently.
 
-完整的方案、判定标准、每一张表和全部局限见 [bench/STUDY.md](bench/STUDY.md)（[English](bench/STUDY.en.md)）。
+**What this cost us.** Dropping all thinking every step is the only approach the study showed to help, on tasks like `noindex`. We removed it in 0.6.2 anyway, because most tasks are ordinary and there it costs several times the time. If your tasks are mostly of the `noindex` kind, the 0.6.0 copy in [bench/plugin-0.6.0-study/](bench/plugin-0.6.0-study/) still drops everything by default.
 
-## 机制验证
+Full plan, decision rules, every table and all limitations: [bench/STUDY.en.md](bench/STUDY.en.md) ([中文](bench/STUDY.md)).
 
-效果之外，护栏"会不会按设计动作、会不会误伤"另有三层检查：
+## How the guard itself is checked
 
-- 166 项单元检查：`npm test`
-- 11 个真实场景：在真实的 DSH 循环里对着脚本化的模拟模型跑，不需要显卡，约三分钟：`node test/live/guard-cases.mjs`
-- 用作者自己 293 个真实会话（12,210 次工具调用）回放规则：只有"错误重复"（18 次）和"连续错误"（12 次）两条提醒触发过；没有一次最后警告，没有一次结束回合。
+- 166 unit checks: `npm test`
+- 11 scenarios in the real DSH loop against a scripted mock model, no GPU, about three minutes: `node test/live/guard-cases.mjs`
+- The rules replayed over 293 of the author's own real sessions (12,210 tool calls): only two reminders ever fired, "repeated error" (18 times) and "consecutive errors" (12 times); no last warning and no ended turn.
 
-## 安装
+## Install
 
-需要 DeepSeek Harness 0.3.0-rc.2 或更新（在 0.3.0-rc.4 上测过）。
+Needs DeepSeek Harness 0.3.0-rc.2 or newer (tested on 0.3.0-rc.4).
 
-1. 克隆本仓库。
-2. 在 DSH 的 profile 目录里，把仓库链接到 `node_modules/@local/dsh-agent-loop-guard`，并在该 profile 的 `package.json` 里登记这个包。
-3. 重启 DSH，在护栏日志里确认有一条 `loaded`，版本是 0.6.2。
+1. Clone this repository.
+2. In your DSH profile folder, link the repository to `node_modules/@local/dsh-agent-loop-guard` and register the package in that profile's `package.json`.
+3. Restart DSH and check the guard's log for a `loaded` line with version 0.6.2.
 
-具体步骤和全部配置项见[参考文档](docs/REFERENCE.md)。默认值写在 [cordis.patch.yml](cordis.patch.yml) 里，都可以在 profile 里覆盖。
+Details and all settings are in the [reference](docs/REFERENCE.md) (Chinese). Defaults are in [cordis.patch.yml](cordis.patch.yml) and can be overridden in the profile.
 
-## 复现跑分
+## Reproduce the benchmark
 
-[bench/](bench/) 目录里有全部材料：任务集和答案、跑分脚本、判分脚本、分析脚本、750 次运行的原始记录，以及跑分当时所用的插件副本。
+[bench/](bench/) holds everything: the task set with answers, the runner, the grader, the analysis script, the raw records of all 750 runs, and the copy of the plugin the study ran.
 
-- 只想核对数字：不需要显卡，两条命令就能从原始记录重算出报告，结果和存档一致（Windows 上逐字节一致）。
-- 想重跑：需要 DSH、一个本地模型服务和大约 6 小时。
+- To check the numbers: no GPU needed. Two commands recompute the reports from the raw records; the result equals the stored one (byte for byte on Windows).
+- To run it again: DSH, a local model server and about 6 hours.
 
-步骤见 [bench/README.md](bench/README.md)。
+Steps: [bench/README.md](bench/README.md).
 
-## 许可证
+## License
 
 [MIT](LICENSE)

@@ -1,6 +1,6 @@
 # dsh-loopguard 0.6.2 参考文档
 
-首页：[README](../README.md) · 跑分研究：[bench/STUDY.md](../bench/STUDY.md)
+首页：[README](../README.zh.md)（[English](../README.md)） · 跑分研究：[bench/STUDY.md](../bench/STUDY.md)
 
 DeepSeek Harness 的 agent 循环护栏插件（`@local/dsh-agent-loop-guard`）。解决四类问题：单次模型响应内部的空转、回合被截断、步骤之间的原地打转、超长的旧思考占用上下文。另外写一份运行轨迹，供长期使用中检查和调参。
 
