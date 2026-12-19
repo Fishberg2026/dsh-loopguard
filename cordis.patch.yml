@@ -31,11 +31,11 @@
         wordWindow: 30
         wordRatio: 0.8
         wordSustainWords: 60
-        # Stock phrase rate (reasoning): a listed phrase occurs 15 times within 100 words.
+        # Stock phrase rate (reasoning): a listed phrase occurs 14 times within 100 words.
         phraseRepetition: true
         phraseList: ['let me']
         phraseWindowWords: 100
-        phraseCount: 15
+        phraseCount: 14
         # Fifth reasoning rule (off): the newest 2000 chars keep reusing the preceding
         # 12000 for 5000 chars in a row. Also cuts circling that would have ended by itself.
         recycleRepetition: false

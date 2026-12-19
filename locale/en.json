@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Loop Guard",
+    "description": "Keeps local models moving on long tasks: stops a response that repeats itself or stalls, carries on a turn that was cut off, reminds the model when its tool calls go round in circles, and drops thinking that has run away."
+  }
+}

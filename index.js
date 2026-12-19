@@ -18,6 +18,9 @@ import {
 } from './lib/detectors.js'
 import { callEntry, clearEscalation, closeStep, newHygiene, recordCall, resetHygiene, resultDigest } from './lib/hygiene.js'
 import { applyTarget, chooseTrim } from './lib/trim.js'
+import { installSettings } from './lib/settings.js'
+
+export const VERSION = '0.6.3'
 
 export const name = 'agent-loop-guard'
 export const inject = ['sessions']
@@ -72,11 +75,11 @@ export const DEFAULTS = Object.freeze({
   // Stock phrase rate (reasoning only): one of phraseList occurs phraseCount times within the
   // last phraseWindowWords words. Catches "Let me act. Let me check ..." restarts a few hundred
   // characters in. Ordinary thinking peaks at 11 "let me" per 100 words on recorded data;
-  // raised from 13 to 15 on 2026-12-08 at the user's request.
+  // raised from 13 to 15 on 2026-12-08 and set to 14 on 2026-12-18, both at the user's request.
   phraseRepetition: true,
   phraseList: ['let me'],
   phraseWindowWords: 100,
-  phraseCount: 15,
+  phraseCount: 14,
   // Fifth reasoning rule, off by default: the newest text keeps being recycled from what was
   // written shortly before (ratio held for sustainChars without a break). On recorded data it
   // never fires on ordinary thinking, but it does cut responses that circle a dilemma for a
@@ -267,6 +270,11 @@ export const trimProjection = {
  */
 export function apply(ctx, rawConfig = {}) {
   const config = { ...DEFAULTS, ...(rawConfig ?? {}) }
+  // The settings page must work while the guard is switched off, or it could not be switched on again.
+  installSettings(ctx, {
+    config, defaults: DEFAULTS, version: VERSION,
+    log: (event, detail = {}) => { try { console.warn('[loop-guard]', JSON.stringify({ time: new Date().toISOString(), event, ...detail })) } catch { /* console unavailable */ } },
+  })
   if (!config.enabled) return
 
   /** @type {WeakMap<object, ReturnType<typeof newState>>} */
@@ -842,7 +850,7 @@ export function apply(ctx, rawConfig = {}) {
   const removed = ['trimReasoningEveryStep', 'keepRecentReasoning', 'reasoningNote'].filter(key => rawConfig?.[key] !== undefined)
   if (removed.length) log(null, 'setting-ignored', { settings: removed, reason: 'removed in 0.6.2' })
   log(null, 'loaded', {
-    version: '0.6.2',
+    version: VERSION,
     dropOver: config.dropReasoningOverChars || undefined, trace: Boolean(config.traceFile),
     recurrence: config.errorRecurrence, window: config.errorRecurrenceWindow,
   })

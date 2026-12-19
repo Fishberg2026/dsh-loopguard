@@ -1,20 +1,23 @@
 {
   "name": "@local/dsh-agent-loop-guard",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "license": "MIT",
   "description": "Agent-loop guard for DeepSeek Harness: discards looping or stalled model responses mid-stream so the model re-thinks the step, recovers truncated turns, reminds on tool ping-pong, cycles, error streaks and recurring failures, ends a turn that keeps ignoring those reminders, drops over-long earlier reasoning, and writes a trace for tuning",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
     "./lib/*": "./lib/*",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "lib", "cordis.patch.yml", "README.md"],
+  "files": ["index.js", "client.js", "lib", "locale/*.json", "cordis.patch.yml", "README.md", "LICENSE"],
   "scripts": {
-    "test": "node test/unit.mjs && node test/unit-trim.mjs && node test/unit-recycle.mjs && node test/unit-sentence.mjs && node test/unit-tight.mjs && node test/unit-hygiene.mjs && node test/unit-escalation.mjs && node test/unit-policy.mjs && node test/rotation.mjs"
+    "test": "node test/unit.mjs && node test/unit-trim.mjs && node test/unit-recycle.mjs && node test/unit-sentence.mjs && node test/unit-tight.mjs && node test/unit-hygiene.mjs && node test/unit-escalation.mjs && node test/unit-policy.mjs && node test/unit-settings.mjs && node test/rotation.mjs"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-locale"] }
   }
 }

@@ -55,7 +55,8 @@ for (const [file, text] of Object.entries(STOCK_PROFILE)) {
 }
 const snapshot = path.join(root, 'plugin-snapshot')
 fs.mkdirSync(path.join(snapshot, 'lib'), { recursive: true })
-for (const file of ['index.js', 'package.json', 'cordis.patch.yml']) fs.copyFileSync(path.join(plugin, file), path.join(snapshot, file))
+for (const file of ['index.js', 'client.js', 'package.json', 'cordis.patch.yml']) fs.copyFileSync(path.join(plugin, file), path.join(snapshot, file))
+fs.cpSync(path.join(plugin, 'locale'), path.join(snapshot, 'locale'), { recursive: true })
 for (const file of fs.readdirSync(path.join(plugin, 'lib'))) fs.copyFileSync(path.join(plugin, 'lib', file), path.join(snapshot, 'lib', file))
 fs.symlinkSync(snapshot, path.join(profile, 'node_modules', '@local', 'dsh-agent-loop-guard'), 'junction')
 

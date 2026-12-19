@@ -4,7 +4,7 @@
 
 A guard for the agent loop of DeepSeek Harness (DSH), built for local models. On long tasks a local model can get stuck in a few typical ways: it repeats itself inside one response, its output is cut off, it goes round the same tool calls, or one block of thinking runs to the limit and will not stop. dsh-loopguard catches each of these and gets the turn moving again, without taking decisions away from the model.
 
-Version 0.6.2. Package name `@local/dsh-agent-loop-guard`. MIT license.
+Version 0.6.3. Package name `@local/dsh-agent-loop-guard`. MIT license.
 
 ## What it does
 
@@ -81,7 +81,7 @@ Full plan, decision rules, every table and all limitations: [bench/STUDY.en.md](
 
 ## How the guard itself is checked
 
-- 166 unit checks: `npm test`
+- 182 unit checks: `npm test`
 - 11 scenarios in the real DSH loop against a scripted mock model, no GPU, about three minutes: `node test/live/guard-cases.mjs`
 - The rules replayed over 293 of the author's own real sessions (12,210 tool calls): only two reminders ever fired, "repeated error" (18 times) and "consecutive errors" (12 times); no last warning and no ended turn.
 
@@ -91,9 +91,23 @@ Needs DeepSeek Harness 0.3.0-rc.2 or newer (tested on 0.3.0-rc.4).
 
 1. Clone this repository.
 2. In your DSH profile folder, link the repository to `node_modules/@local/dsh-agent-loop-guard` and register the package in that profile's `package.json`.
-3. Restart DSH and check the guard's log for a `loaded` line with version 0.6.2.
+3. Restart DSH and check the guard's log for a `loaded` line with version 0.6.3.
 
-Details and all settings are in the [reference](docs/REFERENCE.md) (Chinese). Defaults are in [cordis.patch.yml](cordis.patch.yml) and can be overridden in the profile.
+### Settings page
+
+In the DSH app, open **Plugins → Loop Guard**. The page has the settings most people need, in English or Chinese following the app language:
+
+| Setting | Default | |
+|---|---|---|
+| Loop guard | on | The whole guard on or off |
+| Hesitation limit ("let me" count) | 14 | A response is stopped when "let me" comes up this many times within 100 words of thinking |
+| Retries per step | 2 | How often a stopped response is tried again before the turn ends with an error |
+| Carry on a cut-off turn | on | Add a step when a response hits the output limit |
+| End a turn that ignores reminders | 3 | Ignored reminders before the last warning; 0 = remind only |
+| Step limit per turn | 400 | 0 = no limit |
+| Drop thinking longer than (characters) | 40,000 | 0 = keep all thinking |
+
+Save writes the change to your profile's `cordis.patch.yml` (or to the shared `~/.dsh/cordis.patch.yml`, if that file already overrides this plugin) and the guard reloads at once; only values that differ from the defaults are stored, and "Restore defaults" followed by Save removes them again. All other settings are in the [reference](docs/REFERENCE.md) (Chinese); their defaults are in [cordis.patch.yml](cordis.patch.yml) and can be overridden in the profile.
 
 ## Reproduce the benchmark
 
