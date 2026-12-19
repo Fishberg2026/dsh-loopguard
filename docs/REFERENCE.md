@@ -1,8 +1,8 @@
-# dsh-loopguard 0.6.3 参考文档
+# dsh-loopguard 0.6.4 参考文档
 
 首页：[README](../README.zh.md)（[English](../README.md)） · 跑分研究：[bench/STUDY.md](../bench/STUDY.md)
 
-DeepSeek Harness 的 agent 循环护栏插件（`@local/dsh-agent-loop-guard`）。解决四类问题：单次模型响应内部的空转、回合被截断、步骤之间的原地打转、超长的旧思考占用上下文。另外写一份运行轨迹，供长期使用中检查和调参。
+DeepSeek Harness 的 agent 循环护栏插件（包名 `dsh-loopguard`；0.6.3 及更早叫 `@local/dsh-agent-loop-guard`）。解决四类问题：单次模型响应内部的空转、回合被截断、步骤之间的原地打转、超长的旧思考占用上下文。另外写一份运行轨迹，供长期使用中检查和调参。
 
 ## 它做什么
 
@@ -139,7 +139,7 @@ DeepSeek Harness 的 agent 循环护栏插件（`@local/dsh-agent-loop-guard`）
 
 ```yaml
 - id: agent-loop-guard
-  name: '@local/dsh-agent-loop-guard'
+  name: 'dsh-loopguard'
   config:
     toolCallSilenceSeconds: 45
     maxRethinks: 1
@@ -155,7 +155,8 @@ SDK 会话通过 headless 联接解析入口，使用代码默认值和宿主显
 
 DSH 的"插件 → 循环护栏"页面里有一张设置卡片，放了七项常用设置：`enabled`、`phraseCount`、`maxRethinks`、`recoverMaxTokens`、`loopStopAfterReminders`、`maxStepsPerTurn`、`dropReasoningOverChars`。文字跟随应用语言（`zh*` 显示中文，其他显示英文），切换语言不用刷新。
 
-- **保存到哪里**：经宿主的配置编辑服务写进当前配置（profile）的 `cordis.patch.yml`，作为本插件那一行的覆盖项。宿主随即重新加载插件，新的回合按新值执行；正在进行的回合会丢失护栏的计数。
+- **保存到哪里**：经宿主的配置编辑服务写进当前配置（profile）的 `cordis.patch.yml`，作为本插件那一行的覆盖项。宿主随即重新加载插件，新值从下一步起生效。**重载不丢计数（0.6.4）**：护栏对进行中回合的记忆（每步重试次数、提醒和最后警告的计数、待恢复的截断、正在执行的工具调用）放在插件实例之外，重载后的新实例接着用，所以回合中途保存设置，提醒和结束仍在原来的步数发生。把总开关关掉时这些记忆全部清空，再打开时从零开始。同一个宿主里只支持加载一份本插件。
+- **从 0.6.3 升级**：包名变了，设置页以前保存的覆盖行（`cordis.patch.yml` 里 `id: agent-loop-guard` 那一行）带着旧名字 `@local/dsh-agent-loop-guard`，要手工改成 `dsh-loopguard`，否则宿主跳过该行，保存过的值回到默认值。
 - **只存差异**：宿主的做法是把整份配置存成覆盖项。那样会把所有设置冻结在当天的值上，以后版本改了默认值也到不了这个配置。所以插件只交回和内置默认值不同的项；全部回到默认时，覆盖项被整个去掉。
 - **取值范围**在页面和宿主侧各检查一次，超出范围的值不会被保存，也不会被悄悄改成别的值。
 - **总开关关掉后**设置页仍然可用，可以再打开。
@@ -170,10 +171,10 @@ DSH 的"插件 → 循环护栏"页面里有一张设置卡片，放了七项常
 本插件以链接方式装入 DSH 的 profile：
 
 1. 克隆本仓库到任意位置（下面记作 `<本仓库>`）。
-2. 在 `<DSH profile>/node_modules/@local/dsh-agent-loop-guard` 建一个指向 `<本仓库>` 的目录联接（或符号链接；也可以直接复制过去）。
-3. `<DSH profile>/package.json` 的 `dependencies` 加 `"@local/dsh-agent-loop-guard": "link:<本仓库>"`，`dsh.profile.bundles` 末尾加 `"@local/dsh-agent-loop-guard"`。
+2. 在 `<DSH profile>/node_modules/dsh-loopguard` 建一个指向 `<本仓库>` 的目录联接（或符号链接；也可以直接复制过去）。
+3. `<DSH profile>/package.json` 的 `dependencies` 加 `"dsh-loopguard": "link:<本仓库>"`，`dsh.profile.bundles` 末尾加 `"dsh-loopguard"`。
 4. 重启 DSH。
-5. 看 `~/.dsh/loop-guard.log`：应有一行 `loaded`，版本是 `0.6.3`。
+5. 看 `~/.dsh/loop-guard.log`：应有一行 `loaded`，版本是 `0.6.4`。
 
 本仓库的 `cordis.patch.yml` 把护栏挂在宿主根上，所以它能看到每个 agent。因为是链接，改源码后重启 DSH 即生效。
 

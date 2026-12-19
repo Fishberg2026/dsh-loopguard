@@ -3,7 +3,7 @@
 # by id in the profile's cordis.patch.yml) to tune it.
 - insert:
     - id: agent-loop-guard
-      name: '@local/dsh-agent-loop-guard'
+      name: 'dsh-loopguard'
       config:
         enabled: true
         # Discard a response whose reasoning keeps repeating itself; the step is re-sent

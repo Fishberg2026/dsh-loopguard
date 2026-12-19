@@ -20,7 +20,28 @@ import { callEntry, clearEscalation, closeStep, newHygiene, recordCall, resetHyg
 import { applyTarget, chooseTrim } from './lib/trim.js'
 import { installSettings } from './lib/settings.js'
 
-export const VERSION = '0.6.3'
+export const VERSION = '0.6.4'
+
+// What the guard remembers about running turns lives outside the plugin instance. The host
+// starts a new instance whenever this plugin's config changes (a save on the settings page does
+// that), and a turn that is running must not lose its retry and reminder counts, its pending
+// recovery or the tool calls in flight. The memory is kept per host application (its root
+// context) and, in case the host loads this module a second time, under a process-wide key.
+const MEMORY_KEY = Symbol.for('dsh-loopguard.memory')
+function memoryOf(ctx, { forget = false } = {}) {
+  const all = globalThis[MEMORY_KEY] ??= new WeakMap()
+  // The host keeps its root context under this symbol; `ctx.root` is not readable there.
+  const anchor = ctx?.[Symbol.for('cordis.root')] ?? ctx
+  if (forget) { all.delete(anchor); return undefined }
+  let memory = all.get(anchor)
+  if (!memory) {
+    all.set(anchor, memory = {
+      states: new WeakMap(), bySession: new WeakMap(), lastDiscard: new Map(), ending: new Map(),
+      timings: new WeakMap(), settled: new WeakSet(), serial: 0,
+    })
+  }
+  return memory
+}
 
 export const name = 'agent-loop-guard'
 export const inject = ['sessions']
@@ -275,10 +296,17 @@ export function apply(ctx, rawConfig = {}) {
     config, defaults: DEFAULTS, version: VERSION,
     log: (event, detail = {}) => { try { console.warn('[loop-guard]', JSON.stringify({ time: new Date().toISOString(), event, ...detail })) } catch { /* console unavailable */ } },
   })
-  if (!config.enabled) return
+  if (!config.enabled) {
+    // Switched off: the guard sees nothing from here on, so everything it remembers goes. A later
+    // switch-on starts empty; it must not act on a turn marked as ending, nor on reminders and a
+    // last warning counted before steps it never saw.
+    memoryOf(ctx, { forget: true })
+    return
+  }
+  const memory = memoryOf(ctx)
 
   /** @type {WeakMap<object, ReturnType<typeof newState>>} */
-  const states = new WeakMap()
+  const states = memory.states
 
   function newState() {
     return {
@@ -318,16 +346,16 @@ export function apply(ctx, rawConfig = {}) {
   }
 
   /** Counters of each session's running turn, closed by the session's own turn/end event. */
-  const bySession = new WeakMap()
+  const bySession = memory.bySession
 
   /** The rule behind each session's newest discard, read once by the retry decision. */
-  const lastDiscard = new Map()
+  const lastDiscard = memory.lastDiscard
 
   /**
    * Sessions whose running turn the guard is ending, with the failure to end it with. Set by the
    * pre-step, cleared at the turn's end; while set, the session's requests fail without a model call.
    */
-  const ending = new Map()
+  const ending = memory.ending
 
   // ---- 1. stream watchdog -------------------------------------------------
 
@@ -599,14 +627,13 @@ export function apply(ctx, rawConfig = {}) {
 
   // ---- 3. Observe authoritative results, including policy and dispatch failures. ----
 
-  const timings = new WeakMap()
-  const settled = new WeakSet()
-  let serial = 0
+  const timings = memory.timings
+  const settled = memory.settled
   // Always timed: how long a call ran tells waiting from spinning (loopStopSlowCallSeconds).
   ctx.on('tools/execute', async (exec, next) => {
     if (!exec.agent) return next()
     const state = stateOf(exec.agent)
-    const info = { call: ++serial }
+    const info = { call: ++memory.serial }
     timings.set(exec, info)
     trace(exec.agent.session.id, 'tool-start', {
       turn: state.turn, step: state.step, call: info.call, tool: exec.name,
@@ -632,7 +659,7 @@ export function apply(ctx, rawConfig = {}) {
     const timing = timings.get(exec)
     if (config.traceFile) {
       trace(id, 'tool', {
-        turn: state.turn, step: state.step, tool: exec.name, call: timing?.call ?? ++serial,
+        turn: state.turn, step: state.step, tool: exec.name, call: timing?.call ?? ++memory.serial,
         args: argsHash(exec.name, exec.arguments), ok: !failed, ms: timing?.ms,
         outChars: failed ? undefined : textOf(result?.content).length, out,
         error: excerpt(error, config.traceErrorChars), code, nested: exec.parent ? true : undefined,

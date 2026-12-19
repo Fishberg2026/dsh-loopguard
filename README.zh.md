@@ -4,7 +4,7 @@
 
 DeepSeek Harness（DSH）agent 循环的护栏插件，为本地模型而做。本地模型跑长任务时，会以几种典型方式卡住：一次响应里不停重复自己，输出被截断，在同几个工具调用里打转，或者一段思考写到上限还停不下来。dsh-loopguard 逐一发现这些情况，让回合重新动起来，但不替模型做决定。
 
-版本 0.6.3。包名 `@local/dsh-agent-loop-guard`。MIT 许可证。
+版本 0.6.4。包名 `dsh-loopguard`。MIT 许可证。
 
 ## 它做什么
 
@@ -81,7 +81,7 @@ DeepSeek Harness（DSH）agent 循环的护栏插件，为本地模型而做。�
 
 ## 护栏本身怎么检查
 
-- 182 项单元检查：`npm test`
+- 187 项单元检查：`npm test`
 - 在真实的 DSH 循环里对着脚本化的模拟模型跑 11 个场景，不需要显卡，约三分钟：`node test/live/guard-cases.mjs`
 - 用作者自己的 293 个真实会话（12,210 次工具调用）回放规则：只触发过两种提醒，"错误重复"（18 次）和"连续错误"（12 次）；没有一次最后警告，也没有一次结束回合。
 
@@ -90,8 +90,8 @@ DeepSeek Harness（DSH）agent 循环的护栏插件，为本地模型而做。�
 需要 DeepSeek Harness 0.3.0-rc.2 或更新（在 0.3.0-rc.4 上测过）。
 
 1. 克隆本仓库。
-2. 在 DSH 的 profile 目录里，把仓库链接到 `node_modules/@local/dsh-agent-loop-guard`，并在该 profile 的 `package.json` 里登记这个包。
-3. 重启 DSH，在护栏日志里确认有一条 `loaded`，版本是 0.6.3。
+2. 在 DSH 的 profile 目录里，把仓库链接到 `node_modules/dsh-loopguard`，并在该 profile 的 `package.json` 里登记这个包。
+3. 重启 DSH，在护栏日志里确认有一条 `loaded`，版本是 0.6.4。
 
 ### 设置页
 
@@ -107,7 +107,11 @@ DeepSeek Harness（DSH）agent 循环的护栏插件，为本地模型而做。�
 | 单回合步数上限 | 400 | 0 表示不限制 |
 | 去掉超过这么多字符的思考 | 40,000 | 0 表示全部保留 |
 
-保存会把改动写进当前配置的 `cordis.patch.yml`（如果共用的 `~/.dsh/cordis.patch.yml` 里已经覆盖了本插件，则写进那个文件），护栏立即重新加载；只保存和默认值不同的项，"恢复默认值"再保存会把它们去掉。其余设置见[参考文档](docs/REFERENCE.md)；默认值在 [cordis.patch.yml](cordis.patch.yml) 里，可以在配置里覆盖。
+保存会把改动写进当前配置的 `cordis.patch.yml`（如果共用的 `~/.dsh/cordis.patch.yml` 里已经覆盖了本插件，则写进那个文件），从下一步起生效，对正在进行的回合也一样（重试和提醒的计数保留）；只保存和默认值不同的项，"恢复默认值"再保存会把它们去掉。其余设置见[参考文档](docs/REFERENCE.md)；默认值在 [cordis.patch.yml](cordis.patch.yml) 里，可以在配置里覆盖。
+
+### 从 0.6.3 或更早版本升级
+
+到 0.6.3 为止包名是 `@local/dsh-agent-loop-guard`。升级时在你的 profile 里把链接改名为 `node_modules/dsh-loopguard`，并把 profile 的 `package.json`（依赖和 bundle 列表）里的旧名字换成 `dsh-loopguard`。然后在 profile 的 `cordis.patch.yml` 和 `~/.dsh/cordis.patch.yml` 里搜旧名字，一并改掉：0.6.3 的设置页保存时会写入一行 `id: agent-loop-guard`、`name: '@local/dsh-agent-loop-guard'`，名字对不上的行宿主会直接跳过，你保存过的值会悄悄变回默认值。行 id `agent-loop-guard`、设置项名字和日志文件都没变，名字改对后已有的覆盖项和会话照常可用。
 
 ## 复现跑分
 

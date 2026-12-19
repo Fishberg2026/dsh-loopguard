@@ -6,12 +6,12 @@
  * (see lib/settings.js). Texts follow the app language: Chinese for zh*, otherwise English.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-agent-loop-guard',
+  id: 'dsh-loopguard',
   factory: (require) => {
     const React = require('react');
     const { createElement: h, useEffect, useState, useSyncExternalStore } = React;
 
-    const PACKAGE_NAME = '@local/dsh-agent-loop-guard';
+    const PACKAGE_NAME = 'dsh-loopguard';
     const SETTINGS_PATH = '/api/dsh-loopguard/settings';
 
     const EN = {
@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
       saving: 'Saving…',
       restore: 'Restore defaults',
       loading: 'Loading…',
-      saved: 'Saved. The guard was reloaded; new turns use the new values.',
+      saved: 'Saved. The new values apply from the next step; a running turn keeps its counts.',
       savedUnread: 'Saved, but the new values could not be read back. Reload the page to see them.',
       unchanged: 'Nothing to save.',
       restored: 'Defaults filled in. Press Save to apply them.',
@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
       saving: '正在保存…',
       restore: '恢复默认值',
       loading: '正在读取…',
-      saved: '已保存。护栏已重新加载，新的回合按新值执行。',
+      saved: '已保存。新值从下一步起生效，进行中的回合计数不受影响。',
       savedUnread: '已保存，但没能读回新值。刷新页面可以看到。',
       unchanged: '没有改动。',
       restored: '已填入默认值，点"保存"后生效。',

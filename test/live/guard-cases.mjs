@@ -47,7 +47,7 @@ const STOCK_PROFILE = {
   'pnpm-workspace.yaml': 'packages:\n  - .\n\nnodeLinker: hoisted\nautoInstallPeers: false\n',
 }
 const profile = path.join(home, 'profiles', 'headless')
-fs.mkdirSync(path.join(profile, 'node_modules', '@local'), { recursive: true })
+fs.mkdirSync(path.join(profile, 'node_modules'), { recursive: true })
 const source = path.join(process.env.USERPROFILE, '.dsh', 'profiles', 'headless')
 for (const [file, text] of Object.entries(STOCK_PROFILE)) {
   if (fs.existsSync(path.join(source, file))) fs.copyFileSync(path.join(source, file), path.join(profile, file))
@@ -58,7 +58,7 @@ fs.mkdirSync(path.join(snapshot, 'lib'), { recursive: true })
 for (const file of ['index.js', 'client.js', 'package.json', 'cordis.patch.yml']) fs.copyFileSync(path.join(plugin, file), path.join(snapshot, file))
 fs.cpSync(path.join(plugin, 'locale'), path.join(snapshot, 'locale'), { recursive: true })
 for (const file of fs.readdirSync(path.join(plugin, 'lib'))) fs.copyFileSync(path.join(plugin, 'lib', file), path.join(snapshot, 'lib', file))
-fs.symlinkSync(snapshot, path.join(profile, 'node_modules', '@local', 'dsh-agent-loop-guard'), 'junction')
+fs.symlinkSync(snapshot, path.join(profile, 'node_modules', 'dsh-loopguard'), 'junction')
 
 // ---- the scripted model ------------------------------------------------------
 
@@ -127,7 +127,7 @@ function overlay(name, config, provider = []) {
     '        apiKeyEnv: MOCK_LOCAL_API_KEY', '        api: openai-completions', `        baseURL: http://127.0.0.1:${port}/v1`,
     ...provider.map(line => '        ' + line),
     '        models:', '          - id: mock', '            name: mock', '            contextWindow: 131072', '            maxTokens: 32768', '            input:', '              - text',
-    '- insert:', '    - id: agent-loop-guard', "      name: '@local/dsh-agent-loop-guard'", '      config:',
+    '- insert:', '    - id: agent-loop-guard', "      name: 'dsh-loopguard'", '      config:',
     ...config.map(line => '        ' + line),
     '        traceFile: null',
     `        logFile: ${path.join(root, `${name}.log`).replaceAll('\\', '/')}`, '',

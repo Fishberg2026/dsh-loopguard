@@ -4,7 +4,7 @@
 
 A guard for the agent loop of DeepSeek Harness (DSH), built for local models. On long tasks a local model can get stuck in a few typical ways: it repeats itself inside one response, its output is cut off, it goes round the same tool calls, or one block of thinking runs to the limit and will not stop. dsh-loopguard catches each of these and gets the turn moving again, without taking decisions away from the model.
 
-Version 0.6.3. Package name `@local/dsh-agent-loop-guard`. MIT license.
+Version 0.6.4. Package name `dsh-loopguard`. MIT license.
 
 ## What it does
 
@@ -81,7 +81,7 @@ Full plan, decision rules, every table and all limitations: [bench/STUDY.en.md](
 
 ## How the guard itself is checked
 
-- 182 unit checks: `npm test`
+- 187 unit checks: `npm test`
 - 11 scenarios in the real DSH loop against a scripted mock model, no GPU, about three minutes: `node test/live/guard-cases.mjs`
 - The rules replayed over 293 of the author's own real sessions (12,210 tool calls): only two reminders ever fired, "repeated error" (18 times) and "consecutive errors" (12 times); no last warning and no ended turn.
 
@@ -90,8 +90,8 @@ Full plan, decision rules, every table and all limitations: [bench/STUDY.en.md](
 Needs DeepSeek Harness 0.3.0-rc.2 or newer (tested on 0.3.0-rc.4).
 
 1. Clone this repository.
-2. In your DSH profile folder, link the repository to `node_modules/@local/dsh-agent-loop-guard` and register the package in that profile's `package.json`.
-3. Restart DSH and check the guard's log for a `loaded` line with version 0.6.3.
+2. In your DSH profile folder, link the repository to `node_modules/dsh-loopguard` and register the package in that profile's `package.json`.
+3. Restart DSH and check the guard's log for a `loaded` line with version 0.6.4.
 
 ### Settings page
 
@@ -107,7 +107,11 @@ In the DSH app, open **Plugins → Loop Guard**. The page has the settings most 
 | Step limit per turn | 400 | 0 = no limit |
 | Drop thinking longer than (characters) | 40,000 | 0 = keep all thinking |
 
-Save writes the change to your profile's `cordis.patch.yml` (or to the shared `~/.dsh/cordis.patch.yml`, if that file already overrides this plugin) and the guard reloads at once; only values that differ from the defaults are stored, and "Restore defaults" followed by Save removes them again. All other settings are in the [reference](docs/REFERENCE.md) (Chinese); their defaults are in [cordis.patch.yml](cordis.patch.yml) and can be overridden in the profile.
+Save writes the change to your profile's `cordis.patch.yml` (or to the shared `~/.dsh/cordis.patch.yml`, if that file already overrides this plugin) and takes effect from the next step, also for a turn that is running (its retry and reminder counts are kept); only values that differ from the defaults are stored, and "Restore defaults" followed by Save removes them again. All other settings are in the [reference](docs/REFERENCE.md) (Chinese); their defaults are in [cordis.patch.yml](cordis.patch.yml) and can be overridden in the profile.
+
+### Upgrading from 0.6.3 or earlier
+
+The package was called `@local/dsh-agent-loop-guard` up to 0.6.3. In your profile, rename the link to `node_modules/dsh-loopguard`, and replace the old name with `dsh-loopguard` in the profile's `package.json` (the dependency and the bundle list). Then search the profile's `cordis.patch.yml` and `~/.dsh/cordis.patch.yml` for the old name and change it there too: a save on the 0.6.3 settings page wrote a row `id: agent-loop-guard` with `name: '@local/dsh-agent-loop-guard'`, and the host skips a row whose name no longer matches, so your saved values would silently fall back to the defaults. The row id `agent-loop-guard`, the setting names and the log files are unchanged, so with the name fixed, existing overrides and sessions keep working.
 
 ## Reproduce the benchmark
 

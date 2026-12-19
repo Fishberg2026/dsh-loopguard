@@ -955,4 +955,82 @@ await check('a setting removed in 0.6.2 is ignored: earlier thinking under the l
   } finally { testHooks.appendRecord = undefined }
 })
 
+// ---- the host reloads the plugin in the middle of a turn (a save on the settings page) ----
+
+/** What the host does when this plugin's config changes: the old instance's hooks go, a new instance starts. */
+function reload(h, options = {}) {
+  h.ctx.listeners.clear()
+  apply(h.ctx, { traceFile: null, logFile: null, dropReasoningOverChars: 0, ...options })
+}
+
+await check('a reload in the middle of a loop loses nothing: the same reminders, warning and end, at the same steps', async () => {
+  for (const reloadBefore of [3, 5, 8, 10, 11]) {
+    warnings.length = 0
+    const h = plugin()
+    const delivered = []
+    let endedAt
+    for (let n = 0; n < 30 && endedAt === undefined; n++) {
+      if (h.step + 1 === reloadBefore) reload(h)
+      const decision = await roundStep(h)
+      for (const kind of kindsOf(decision)) delivered.push([h.step, kind])
+      if ((await h.respond('thinking about the next call')).reason.kind === 'error') endedAt = h.step
+    }
+    assert.deepEqual(delivered, [[4, 'cycle'], [7, 'cycle'], [10, 'final']], 'reload before step ' + reloadBefore)
+    assert.equal(endedAt, 12, 'reload before step ' + reloadBefore)
+  }
+})
+
+await check('a reload between two discards of one step keeps the count: the second retry still carries the notice, the third ends the step', async () => {
+  const h = plugin()
+  await h.pre([userSays('go')])
+  assert.deepEqual(await h.failed(await h.respond(hesitating)), { kind: 'retry' })
+  reload(h)
+  assert.equal(h.appended.length, 0, 'the first retry is unchanged')
+  assert.deepEqual(await h.failed(await h.respond(hesitating)), { kind: 'retry' })
+  assert.equal(h.appended.length, 1)
+  assert.ok(h.appended[0].data.content[0].text.startsWith('Loop guard notice: 2 attempts'))
+  reload(h)
+  assert.equal(await h.failed(await h.respond(hesitating)), undefined, 'the limit of two retries holds across reloads')
+})
+
+await check('a reload applies the new settings from the next step on', async () => {
+  const h = plugin()
+  await roundStep(h)
+  await h.respond('thinking')
+  reload(h, { maxStepsPerTurn: 2 })
+  await roundStep(h)
+  assert.equal((await h.respond('thinking')).reason.kind, 'stop', 'step 2 is within the new limit')
+  await roundStep(h)
+  const finish = await h.respond('thinking')
+  assert.equal(finish.reason.failure?.code, 'LOOP_GUARD_STEP_BUDGET', 'step 3 is past it, counted from the start of the turn')
+})
+
+await check('switching the guard off in the middle of an ended turn leaves nothing behind for a later switch-on', async () => {
+  const h = plugin()
+  const { finish } = await untilEnded(h)
+  assert.equal(finish.reason.failure.code, 'LOOP_GUARD_LOOP_IGNORED')
+  reload(h, { enabled: false })
+  assert.equal(h.ctx.listeners.size, 0, 'switched off: no hooks')
+  reload(h)
+  assert.equal((await h.respond('fine')).reason.kind, 'stop', 'the request of the same session is no longer failed')
+})
+
+await check('switching the guard off and on again within one turn starts empty: an earlier last warning does not end the turn', async () => {
+  warnings.length = 0
+  const h = plugin()
+  const delivered = []
+  while (!delivered.includes('final')) {
+    delivered.push(...kindsOf(await roundStep(h)))
+    assert.equal((await h.respond('thinking about the next call')).reason.kind, 'stop')
+  }
+  reload(h, { enabled: false })
+  reload(h)
+  // Without the reset the turn would be ended two steps after the switch-on.
+  for (let n = 0; n < 3; n++) {
+    const decision = await roundStep(h)
+    assert.ok(!kindsOf(decision).includes('final'), 'no last warning straight after the switch-on')
+    assert.equal((await h.respond('thinking about the next call')).reason.kind, 'stop', 'step ' + h.step + ' is not ended')
+  }
+})
+
 console.log(`\n${passed} checks passed${process.exitCode ? ', some FAILED' : ''}`)
